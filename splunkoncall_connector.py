@@ -26,7 +26,12 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from splunkoncall_consts import DEFAULT_TIMEOUT, INTEGRATION_URL_MISSING, UPDATE_INCIDENT_ERROR, VALID_MESSAGE_TYPES
+from splunkoncall_consts import (
+    DEFAULT_TIMEOUT,
+    INTEGRATION_URL_MISSING,
+    UPDATE_INCIDENT_ERROR,
+    VALID_MESSAGE_TYPES,
+)
 
 
 class RetVal(tuple):
@@ -50,7 +55,12 @@ class SplunkoncallConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -79,14 +89,21 @@ class SplunkoncallConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -122,7 +139,9 @@ class SplunkoncallConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get", json=None):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get", json=None
+    ):
         config = self.get_config()
 
         resp_json = None
@@ -130,15 +149,26 @@ class SplunkoncallConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         if endpoint.startswith("/"):
             url = "https://api.victorops.com/api-public" + endpoint
-            request_headers = {"X-VO-Api-Id": self._api_id, "X-VO-Api-Key": self._api_key, "Accept": "application/json"}
+            request_headers = {
+                "X-VO-Api-Id": self._api_id,
+                "X-VO-Api-Key": self._api_key,
+                "Accept": "application/json",
+            }
         else:
             parsed_endpoint = urlparse(endpoint)
             if parsed_endpoint.scheme.lower() != "https" or not parsed_endpoint.hostname:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "Integration URL must be a valid HTTPS URL"), resp_json)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Integration URL must be a valid HTTPS URL"
+                    ),
+                    resp_json,
+                )
             url = endpoint
             request_headers = {"Accept": "application/json"}
 
@@ -153,7 +183,12 @@ class SplunkoncallConnector(BaseConnector):
                 timeout=DEFAULT_TIMEOUT,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -163,7 +198,9 @@ class SplunkoncallConnector(BaseConnector):
 
         self.save_progress("Connecting to /v1/team endpoint to test connectivity")
         # make rest call
-        ret_val, _response = self._make_rest_call("/v1/team", action_result, params=None, headers=None)
+        ret_val, _response = self._make_rest_call(
+            "/v1/team", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -176,7 +213,14 @@ class SplunkoncallConnector(BaseConnector):
             self.save_progress("Connecting to integration_url to test connectivity")
             body = {"message_type": "INFO", "state_message": "Test integration_url connectivity"}
             # make rest call
-            ret_val, _response = self._make_rest_call(self._integration_url, action_result, params=None, headers=None, json=body, method="post")
+            ret_val, _response = self._make_rest_call(
+                self._integration_url,
+                action_result,
+                params=None,
+                headers=None,
+                json=body,
+                method="post",
+            )
             if phantom.is_fail(ret_val):
                 self.save_progress("Test Connectivity for integration_url Failed")
                 return action_result.get_status()
@@ -192,7 +236,9 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/team", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/team", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -219,7 +265,9 @@ class SplunkoncallConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/user", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/user", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -232,7 +280,9 @@ class SplunkoncallConnector(BaseConnector):
             # Add a dictionary that is made up of the most important values from data into the summary
             summary = action_result.update_summary({})
             summary["num_users"] = len(users[0])
-            self.debug_print(f"Number of users fetched in _handle_list_users action: {len(users[0])}")
+            self.debug_print(
+                f"Number of users fetched in _handle_list_users action: {len(users[0])}"
+            )
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Could not retrieve users")
 
@@ -250,7 +300,9 @@ class SplunkoncallConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/incidents", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/incidents", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -263,7 +315,9 @@ class SplunkoncallConnector(BaseConnector):
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
         summary["num_incidents"] = len(data)
-        self.debug_print(f"Number of incidents fetched in _handle_list_incidents actions: {len(data)}")
+        self.debug_print(
+            f"Number of incidents fetched in _handle_list_incidents actions: {len(data)}"
+        )
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -278,7 +332,9 @@ class SplunkoncallConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/oncall/current", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/oncall/current", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -293,7 +349,9 @@ class SplunkoncallConnector(BaseConnector):
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
         summary["num_teams_oncall"] = len(data)
-        self.debug_print(f"Number of teams oncall fetched in _handle_list_oncalls action: {len(data)}")
+        self.debug_print(
+            f"Number of teams oncall fetched in _handle_list_oncalls action: {len(data)}"
+        )
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -308,7 +366,9 @@ class SplunkoncallConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/policies", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/policies", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -336,13 +396,18 @@ class SplunkoncallConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
-        ret_val, response = self._make_rest_call("/v1/org/routing-keys", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/v1/org/routing-keys", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if not isinstance(response, dict) or not isinstance(response.get("routingKeys"), list):
-            return action_result.set_status(phantom.APP_ERROR, "Unexpected response from Splunk On-Call: routingKeys must be a list")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Unexpected response from Splunk On-Call: routingKeys must be a list",
+            )
 
         # Add the response into the data section
         data = response["routingKeys"]
@@ -352,7 +417,9 @@ class SplunkoncallConnector(BaseConnector):
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
         summary["num_routing_keys"] = len(data)
-        self.debug_print(f"Number of routing keys fetched in _handle_list_routing action: {len(data)}")
+        self.debug_print(
+            f"Number of routing keys fetched in _handle_list_routing action: {len(data)}"
+        )
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -404,19 +471,25 @@ class SplunkoncallConnector(BaseConnector):
         }
         self.debug_print("Endpoint created for _handle_create_update_incident action")
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=None, data=None, json=body, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=None, data=None, json=body, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if not isinstance(response, dict) or response.get("result") not in {"success", "failure"}:
-            return action_result.set_status(phantom.APP_ERROR, "Unexpected response from the integration endpoint")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unexpected response from the integration endpoint"
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
 
         if response.get("result") == "failure":
-            return action_result.set_status(phantom.APP_ERROR, response.get("message", UPDATE_INCIDENT_ERROR))
+            return action_result.set_status(
+                phantom.APP_ERROR, response.get("message", UPDATE_INCIDENT_ERROR)
+            )
 
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
@@ -505,7 +578,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -536,7 +611,13 @@ if __name__ == "__main__":
             headers["Referer"] = "https://127.0.0.1/login"
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post("https://127.0.0.1/login", verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                "https://127.0.0.1/login",
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))
