@@ -117,7 +117,7 @@ class SplunkoncallConnector(BaseConnector):
         # Process each 'Content-Type' of response separately
 
         # Process a json response
-        if "json" in r.headers.get("Content-Type", "") or 200 == r.status_code:
+        if "json" in r.headers.get("Content-Type", "") or r.status_code == 200:
             return self._process_json_response(r, action_result)
             # Added custom handling as only the alerts API does not respond with JSON header
 
