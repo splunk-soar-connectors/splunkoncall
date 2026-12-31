@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Splunk <br>
 Product Name: Splunk On-Call <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 Formerly known as VictorOps. This app implements various investigative actions using Splunk On-Call
 
