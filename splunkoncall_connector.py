@@ -1,4 +1,4 @@
-# File: splunkoncall_connector.py
+# This source file is splunkoncall_connector.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
@@ -262,7 +262,6 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         ret_val, response = self._make_rest_call(
@@ -297,7 +296,6 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         ret_val, response = self._make_rest_call(
@@ -329,7 +327,6 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         ret_val, response = self._make_rest_call(
@@ -343,8 +340,6 @@ class SplunkoncallConnector(BaseConnector):
         data = response.get("teamsOnCall", [])
         for item in data:
             action_result.add_data(item)
-
-        # action_result.add_data({})
 
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
@@ -363,7 +358,6 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         ret_val, response = self._make_rest_call(
@@ -393,7 +387,6 @@ class SplunkoncallConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         # make rest call
         ret_val, response = self._make_rest_call(
